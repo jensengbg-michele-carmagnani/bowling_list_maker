@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSessionToken, passwordMatches, SESSION_MAX_AGE_SECONDS, verifySessionToken } from "../../server/auth";
+import { createSessionToken, isEmailAllowed, parseAllowedEmails, SESSION_MAX_AGE_SECONDS, verifySessionToken } from "../../server/auth";
 
 const secret = "test-secret-with-at-least-32-characters";
 
@@ -21,7 +21,10 @@ test("token alterati o firmati con un altro segreto vengono rifiutati", async ()
   assert.equal(await verifySessionToken("garbage", secret, now), false);
 });
 
-test("passwordMatches confronta la password", async () => {
-  assert.equal(await passwordMatches("corretta", "corretta", secret), true);
-  assert.equal(await passwordMatches("sbagliata", "corretta", secret), false);
+test("solo le email autorizzate possono accedere", () => {
+  const allowed = parseAllowedEmails(" Titolare@Example.com, staff@example.com ,");
+  assert.deepEqual(allowed, ["titolare@example.com", "staff@example.com"]);
+  assert.equal(isEmailAllowed(" TITOLARE@example.com ", allowed), true);
+  assert.equal(isEmailAllowed("altro@example.com", allowed), false);
+  assert.equal(isEmailAllowed("titolare@example.com", parseAllowedEmails(undefined)), false);
 });

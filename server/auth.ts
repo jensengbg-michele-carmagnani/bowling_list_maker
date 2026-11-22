@@ -31,13 +31,17 @@ export async function verifySessionToken(token: string | undefined, secret: stri
   return constantTimeEqual(signature, await sign(expiresAt, secret));
 }
 
-export async function passwordMatches(candidate: string, expected: string, secret: string) {
-  const [left, right] = await Promise.all([sign(candidate, secret), sign(expected, secret)]);
-  return constantTimeEqual(left, right);
+export function parseAllowedEmails(value: string | undefined) {
+  return (value ?? "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+}
+
+/** Supabase sign-ups are open, so a valid account alone must not grant access. */
+export function isEmailAllowed(email: string, allowedEmails: string[]) {
+  return allowedEmails.includes(email.trim().toLowerCase());
 }
 
 export function getAuthConfig() {
-  const password = process.env.APP_PASSWORD;
   const secret = process.env.AUTH_SECRET;
-  return password && secret && secret.length >= 32 ? { password, secret } : null;
+  const allowedEmails = parseAllowedEmails(process.env.ALLOWED_EMAILS);
+  return secret && secret.length >= 32 && allowedEmails.length ? { secret, allowedEmails } : null;
 }

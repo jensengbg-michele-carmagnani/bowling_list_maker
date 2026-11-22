@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { BrandMark } from "../../frontend/src/components/BrandMark";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -17,7 +18,7 @@ export default function LoginPage() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password })
+        body: JSON.stringify({ email, password })
       });
       if (response.ok) {
         window.location.assign("/");
@@ -38,11 +39,23 @@ export default function LoginPage() {
         <p className="mt-5 text-sm font-bold text-brand-600">Bowling Verona</p>
         <h1 className="text-3xl font-extrabold">Lista spesa</h1>
         <label className="mt-5 block text-sm font-semibold text-slate-600">
+          Email
+          <input
+            type="email"
+            required
+            autoFocus
+            autoComplete="username"
+            inputMode="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="mt-1 h-12 w-full rounded-xl bg-slate-100 px-4 text-base text-ink outline-none focus:ring-2 focus:ring-brand-600"
+          />
+        </label>
+        <label className="mt-3 block text-sm font-semibold text-slate-600">
           Password
           <input
             type="password"
             required
-            autoFocus
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}

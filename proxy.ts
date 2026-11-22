@@ -35,5 +35,5 @@ function isSameOrigin(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|product-icons|brand-mark.svg|favicon.ico).*)"]
+  matcher: ["/((?!_next/static|_next/image|_next/hmr|_next/webpack-hmr|product-icons|brand-mark.svg|favicon.ico).*)"]
 };

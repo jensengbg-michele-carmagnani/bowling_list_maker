@@ -84,5 +84,5 @@ Promemoria e appunti sono salvati nella tabella `settings`: non richiedono nuove
 
 ## Accesso e sicurezza
 
-- L'app richiede una password condivisa: configura `APP_PASSWORD` e `AUTH_SECRET` (almeno 32 caratteri) in `.env` e nelle variabili del deploy. Senza queste variabili l'app resta bloccata.
+- Il login usa gli utenti di Supabase Authentication. Configura `AUTH_SECRET` (almeno 32 caratteri) e `ALLOWED_EMAILS` (email autorizzate, separate da virgola) in `.env` e nelle variabili del deploy. Senza queste variabili l'app resta bloccata.
 - Il database è raggiungibile solo dal server con la chiave segreta: i ruoli `anon` e `authenticated` non hanno permessi (`supabase/migrations/20261122160000_harden_security.sql`).
