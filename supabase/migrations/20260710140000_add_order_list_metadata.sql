@@ -35,4 +35,3 @@ where o.id = ranked.id
 
 create unique index if not exists idx_orders_name_unique on public.orders (lower(name));
 create index if not exists idx_orders_company_name on public.orders (company_name);
-ogFLjTeteW5Jkd^&Mkk

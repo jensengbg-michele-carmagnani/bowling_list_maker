@@ -7,8 +7,8 @@ export function StatsPage() {
   return (
     <section className="space-y-4">
       <header>
-        <p className="text-sm font-semibold text-leaf">Analisi</p>
-        <h1 className="text-2xl font-black">Statistiche</h1>
+        <p className="text-sm font-semibold text-brand-600">Analisi</p>
+        <h1 className="text-2xl font-extrabold">Statistiche</h1>
       </header>
       <div className="h-72 rounded-lg bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
         <ResponsiveContainer width="100%" height="100%">
@@ -24,7 +24,7 @@ export function StatsPage() {
       <div className="space-y-2">
         {(data?.frequentProducts ?? []).map((item) => (
           <article key={String(item.name)} className="rounded-lg bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-            <h3 className="font-black">{String(item.name)}</h3>
+            <h3 className="font-extrabold">{String(item.name)}</h3>
             <p className="text-sm text-slate-500">Ordinato {String(item.times_ordered)} volte · totale {String(item.total_quantity)}</p>
           </article>
         ))}

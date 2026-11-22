@@ -7,7 +7,7 @@ export function SearchBar({ value, onChange, placeholder = "Cerca..." }: { value
         <Search size={21} />
       </span>
       <input
-        className="h-12 w-full rounded-lg border-0 bg-white px-4 text-base font-medium text-ink shadow-sm ring-1 ring-slate-200 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-leaf dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700"
+        className="h-12 w-full rounded-lg border-0 bg-white px-4 text-base font-medium text-ink shadow-sm ring-1 ring-slate-200 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}

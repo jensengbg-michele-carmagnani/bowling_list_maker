@@ -16,7 +16,7 @@ export function ProductIcon({
   const normalizedSrc = src || fallbackIcon;
 
   return (
-    <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-teal-50 text-leaf ring-1 ring-teal-100 dark:bg-teal-950 dark:ring-teal-900 ${className}`}>
+    <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100 dark:bg-brand-950 dark:ring-brand-900 ${className}`}>
       <img
         src={normalizedSrc}
         alt={`Icona ${name}`}

@@ -63,6 +63,7 @@ test("updateOrder mantiene i nomi personalizzati e conserva l'associazione con l
 
   assert.ok(created);
   const beforeAccess = created.last_accessed_at;
+  await new Promise((resolve) => setTimeout(resolve, 2));
 
   const updated = await service.updateOrder(created.id, {
     companyName: "Panificio Beta",
@@ -80,11 +81,48 @@ test("updateOrder mantiene i nomi personalizzati e conserva l'associazione con l
   assert.notEqual(db.orders[0].last_accessed_at, beforeAccess);
 });
 
-test("createOrder rifiuta nomi duplicati e companyName mancante", async () => {
+test("updateOrder con solo lo stato conserva righe e dati della lista", async () => {
+  const { service } = buildService();
+  const created = await service.createOrder({
+    companyName: "Delta",
+    status: "sent",
+    items: [{ productId: 1, quantity: 2 }, { productId: 2, quantity: 1 }]
+  });
+  assert.ok(created);
+
+  const renamed = await service.updateOrder(created.id, { name: "Lista Delta" });
+  assert.equal(renamed?.status, "sent");
+  assert.equal(renamed?.items.length, 2);
+
+  const received = await service.updateOrder(created.id, { status: "received" });
+  assert.equal(received?.status, "received");
+  assert.equal(received?.items.length, 2);
+  assert.equal(received?.name, "Lista Delta");
+});
+
+test("orderInsights usa le vecchie bozze come storico e ignora le date come fornitori", async () => {
+  const { service, db } = buildService();
+  const now = new Date("2026-11-22T12:00:00.000Z");
+  const old = await service.createOrder({ companyName: "Ordine ven 10/07", items: [{ productId: 1, quantity: 4 }] });
+  const fresh = await service.createOrder({ companyName: "Lekkerland", items: [{ productId: 2, quantity: 1 }] });
+  assert.ok(old && fresh);
+  db.orders.find((order) => order.id === old.id)!.created_at = "2026-07-10T09:00:00.000Z";
+  db.orders.find((order) => order.id === fresh.id)!.created_at = "2026-11-21T09:00:00.000Z";
+
+  const insights = await service.orderInsights("Fornitore nuovo", now);
+  assert.deepEqual(insights.companies.map((company) => company.name), ["Lekkerland"]);
+  assert.equal(insights.suggestionScope, "all");
+  assert.deepEqual(insights.suggestions.map((item) => item.productId), [1]);
+  assert.deepEqual(insights.drafts.map((draft) => draft.id), [fresh.id]);
+  assert.deepEqual(insights.recentLists.map((list) => list.id), [old.id]);
+});
+
+test("createOrder rifiuta nomi personalizzati duplicati e companyName mancante", async () => {
   const { service } = buildService();
 
   await service.createOrder({
     companyName: "Gamma Spa",
+    name: "Spesa weekend",
     items: [{ productId: 1, quantity: 1 }]
   });
 
@@ -92,6 +130,7 @@ test("createOrder rifiuta nomi duplicati e companyName mancante", async () => {
     () =>
       service.createOrder({
         companyName: "gamma spa",
+        name: "spesa weekend",
         items: [{ productId: 2, quantity: 1 }]
       }),
     /Esiste gia una lista con questo nome/

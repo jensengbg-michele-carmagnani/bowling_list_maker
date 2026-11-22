@@ -1,4 +1,4 @@
-import { Beer, ChefHat, Download, Moon, RotateCcw, Upload } from "lucide-react";
+import { Beer, ChefHat, Download, LogOut, Moon, RotateCcw, Upload } from "lucide-react";
 import { ChangeEvent, useState } from "react";
 import { Button } from "../components/Button";
 import { api } from "../services/api";
@@ -41,8 +41,8 @@ export function SettingsPage({ settings, refresh, dark, setDark }: { settings: S
   return (
     <section className="space-y-4">
       <header>
-        <p className="text-sm font-semibold text-leaf">Preferenze</p>
-        <h1 className="text-2xl font-black">Impostazioni</h1>
+        <p className="text-sm font-semibold text-brand-600">Preferenze</p>
+        <h1 className="text-2xl font-extrabold">Impostazioni</h1>
       </header>
       <div className="grid gap-3 rounded-lg bg-white p-4 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
         <label className="grid gap-1 text-sm font-bold">Nome attività
@@ -79,6 +79,17 @@ export function SettingsPage({ settings, refresh, dark, setDark }: { settings: S
           <RotateCcw size={18} /> Ripristina backup JSON
           <input className="hidden" type="file" accept=".json" onChange={restore} />
         </label>
+        <Button
+          variant="ghost"
+          className="sm:col-span-2"
+          icon={<LogOut size={18} />}
+          onClick={async () => {
+            await api.logout();
+            window.location.assign("/login");
+          }}
+        >
+          Esci
+        </Button>
       </div>
     </section>
   );

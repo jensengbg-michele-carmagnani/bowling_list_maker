@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { assertNoError, defaultSettings, ensureDefaultSettings, parseSettingValue, supabase } from "../supabase";
+import { REMINDER_SETTING_KEYS } from "./reminderService";
 
 const settingsSchema = z.object({
   businessName: z.string().min(1).optional(),
@@ -16,7 +17,7 @@ export async function getSettings() {
   assertNoError(error, "Lettura impostazioni");
 
   const result = (data ?? []).reduce<Record<string, unknown>>((acc: Record<string, unknown>, row: { key: string; value: unknown }) => {
-    acc[row.key] = parseSettingValue(row.value);
+    if (!REMINDER_SETTING_KEYS.includes(row.key)) acc[row.key] = parseSettingValue(row.value);
     return acc;
   }, { ...defaultSettings });
 

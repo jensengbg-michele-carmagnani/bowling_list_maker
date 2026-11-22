@@ -19,5 +19,6 @@ export const {
   duplicateOrder,
   deleteOrder,
   previousOrderItems,
-  productLastQuantities
+  productLastQuantities,
+  orderInsights
 } = orderService;

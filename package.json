@@ -19,14 +19,14 @@
     "@supabase/supabase-js": "^2.57.0",
     "iconv-lite": "^0.7.0",
     "lucide-react": "^0.468.0",
-    "next": "^16.1.6",
+    "next": "^16.4.6",
     "pdfkit": "^0.15.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^2.15.0",
-    "sharp": "^0.35.3",
-    "xlsx": "^0.18.5",
-    "zod": "^3.24.1"
+    "sharp": "^0.35.5",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
@@ -35,8 +35,8 @@
     "@types/react-dom": "^19.0.2",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.17.0",
-    "eslint-config-next": "^16.1.6",
-    "postcss": "^8.4.49",
+    "eslint-config-next": "^16.4.6",
+    "postcss": "^8.5.33",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"

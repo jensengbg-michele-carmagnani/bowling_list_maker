@@ -11,6 +11,15 @@ export const productSchema = z.object({
   habitual: z.union([z.boolean(), z.literal(0), z.literal(1)]).transform((value) => value === true || value === 1).optional().default(true)
 });
 
+const productUpdateSchema = z.object({
+  name: z.string().trim().min(1).optional(),
+  category: z.string().trim().min(1).optional(),
+  unit: z.string().trim().min(1).optional(),
+  notes: z.string().optional(),
+  price: z.coerce.number().min(0).optional(),
+  habitual: z.union([z.boolean(), z.literal(0), z.literal(1)]).transform((value) => value === true || value === 1).optional()
+});
+
 type ProductRow = {
   id: number;
   name: string;
@@ -66,7 +75,7 @@ export async function createProduct(input: unknown) {
 }
 
 export async function updateProduct(id: number, input: unknown) {
-  const product = productSchema.partial().parse(input);
+  const product = productUpdateSchema.parse(input);
   const current = await getProduct(id);
   if (!current) return undefined;
 

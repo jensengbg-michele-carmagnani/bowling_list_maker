@@ -10,6 +10,9 @@ import { formatCurrency } from "../utils/format";
 
 type Draft = Partial<Product> & { name: string; category: string; unit: string };
 
+// Editing must not silently change a value that is missing from the settings.
+const withCurrent = (options: string[], current: string) => (options.includes(current) ? options : [current, ...options]);
+
 export function Products({ settings }: { settings: Settings | null }) {
   const { data: products, refresh, error } = useAsync(() => api.products.list(), []);
   const [query, setQuery] = useState("");
@@ -46,8 +49,8 @@ export function Products({ settings }: { settings: Settings | null }) {
   return (
     <section className="space-y-4">
       <header>
-        <p className="text-sm font-semibold text-leaf">Catalogo</p>
-        <h1 className="text-2xl font-black">Prodotti</h1>
+        <p className="text-sm font-semibold text-brand-600">Catalogo</p>
+        <h1 className="text-2xl font-extrabold">Prodotti</h1>
       </header>
       {error && (
         <div className="rounded-lg bg-rose-50 p-3 text-sm font-bold text-rose-900 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-100 dark:ring-rose-900">
@@ -59,10 +62,10 @@ export function Products({ settings }: { settings: Settings | null }) {
       <form onSubmit={save} className="grid gap-2 rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 sm:grid-cols-6">
         <input className="h-12 rounded-lg bg-slate-100 px-3 dark:bg-slate-800 sm:col-span-2" placeholder="Nome" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
         <select className="h-12 rounded-lg bg-slate-100 px-3 dark:bg-slate-800" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
-          {(settings?.categories ?? ["Altro"]).map((category) => <option key={category}>{category}</option>)}
+          {withCurrent(settings?.categories ?? ["Altro"], draft.category).map((category) => <option key={category}>{category}</option>)}
         </select>
         <select className="h-12 rounded-lg bg-slate-100 px-3 dark:bg-slate-800" value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })}>
-          {(settings?.units ?? ["pezzi"]).map((unit) => <option key={unit}>{unit}</option>)}
+          {withCurrent(settings?.units ?? ["pezzi"], draft.unit).map((unit) => <option key={unit}>{unit}</option>)}
         </select>
         <input
           type="number"
@@ -95,13 +98,13 @@ export function Products({ settings }: { settings: Settings | null }) {
               };
               window.addEventListener("touchend", end);
             }}
-            className={`flex items-center gap-3 rounded-lg bg-white p-3 ring-1 ${selected.includes(product.id) ? "ring-leaf" : "ring-slate-200"} dark:bg-slate-900 dark:ring-slate-800`}
+            className={`flex items-center gap-3 rounded-lg bg-white p-3 ring-1 ${selected.includes(product.id) ? "ring-brand-600" : "ring-slate-200"} dark:bg-slate-900 dark:ring-slate-800`}
           >
             <ProductIcon src={product.icon} name={product.name} />
             <div className="min-w-0 flex-1">
-              <h3 className="truncate text-base font-black">{product.name}</h3>
+              <h3 className="truncate text-base font-extrabold">{product.name}</h3>
               <p className="text-sm text-slate-500">{product.category} · {product.unit}</p>
-              <p className="text-sm font-semibold text-leaf">{formatCurrency(product.price)}</p>
+              <p className="text-sm font-semibold text-brand-600">{formatCurrency(product.price)}</p>
             </div>
             <Button variant="muted" icon={<Edit3 size={18} />} onClick={() => startEdit(product)} aria-label="Modifica" />
             <Button variant="danger" icon={<Trash2 size={18} />} onClick={() => remove(product)} aria-label="Elimina" />

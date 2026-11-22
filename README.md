@@ -72,3 +72,17 @@ npm run migrate:legacy-sqlite
 - `GET /api/export/database`: esporta uno snapshot JSON completo di Supabase
 - `POST /api/import/restore`: ripristina uno snapshot JSON completo
 - l'interfaccia impostazioni usa backup/restore JSON invece del vecchio file `.sqlite`
+
+## Come funziona la lista intelligente
+
+- **Suggerimenti**: per ogni fornitore, le liste inviate o ricevute danno la quantità tipica (mediana delle ultime 5) e la frequenza di riordino. La logica è in `shared/suggestions.ts`.
+- **Riuso**: una lista passata può essere copiata in una nuova bozza dallo storico o dalla schermata della lista.
+- **Promemoria**: appuntamenti settimanali visibili in Home ed esportabili nel calendario del telefono (`.ics`), così l'avviso arriva anche ad app chiusa.
+- **Appunti**: note rapide durante la settimana. Se citano un prodotto del catalogo, si aggiungono alla lista con un tocco.
+
+Promemoria e appunti sono salvati nella tabella `settings`: non richiedono nuove migration e sono inclusi nel backup JSON.
+
+## Accesso e sicurezza
+
+- L'app richiede una password condivisa: configura `APP_PASSWORD` e `AUTH_SECRET` (almeno 32 caratteri) in `.env` e nelle variabili del deploy. Senza queste variabili l'app resta bloccata.
+- Il database è raggiungibile solo dal server con la chiave segreta: i ruoli `anon` e `authenticated` non hanno permessi (`supabase/migrations/20261122160000_harden_security.sql`).

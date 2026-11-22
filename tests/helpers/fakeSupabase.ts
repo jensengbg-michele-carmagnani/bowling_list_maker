@@ -66,6 +66,7 @@ export function createFakeSupabase(seed?: Partial<DatabaseState>) {
     private orderField: string | null = null;
     private orderAscending = true;
     private limitCount: number | null = null;
+    private rangeStart = 0;
     private payload: Record<string, unknown> | Array<Record<string, unknown>> | null = null;
     private expectSingle: "single" | "maybeSingle" | null = null;
     private deleteOptions: { count?: "exact" } | undefined;
@@ -132,6 +133,12 @@ export function createFakeSupabase(seed?: Partial<DatabaseState>) {
       return this;
     }
 
+    range(from: number, to: number) {
+      this.rangeStart = from;
+      this.limitCount = to - from + 1;
+      return this;
+    }
+
     single() {
       this.expectSingle = "single";
       return this;
@@ -173,7 +180,7 @@ export function createFakeSupabase(seed?: Partial<DatabaseState>) {
       }
 
       if (this.limitCount !== null) {
-        rows = rows.slice(0, this.limitCount);
+        rows = rows.slice(this.rangeStart, this.rangeStart + this.limitCount);
       }
 
       const data = rows.map((row) => this.projectRow(row));

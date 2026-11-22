@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { withApiHandler } from "@/server/route-handler";
-import { createOrder, deleteOrder, duplicateOrder, getOrder, listOrders, previousOrderItems, productLastQuantities, updateOrder } from "@/server/services/orderService";
+import { createOrder, deleteOrder, duplicateOrder, getOrder, listOrders, orderInsights, previousOrderItems, productLastQuantities, updateOrder } from "@/server/services/orderService";
+import { completeRemindersForCompany, createMemo, createReminder, deleteMemo, deleteReminder, listReminders, updateReminder } from "@/server/services/reminderService";
 import { createProduct, deleteProduct, listProducts, updateProduct } from "@/server/services/productService";
 import { seedBeverageCatalog, seedKitchenCatalog } from "@/server/services/seedService";
 import { getSettings, updateSettings } from "@/server/services/settingsService";
@@ -41,6 +42,14 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   if (isPath(path, ["orders", "last-quantities"])) {
     return withApiHandler(() => productLastQuantities());
+  }
+
+  if (isPath(path, ["orders", "insights"])) {
+    return withApiHandler(() => orderInsights(request.nextUrl.searchParams.get("company") ?? ""));
+  }
+
+  if (isPath(path, ["reminders"])) {
+    return withApiHandler(() => listReminders());
   }
 
   if (path[0] === "orders" && path.length === 2 && isNumeric(path[1])) {
@@ -150,6 +159,18 @@ export async function POST(request: NextRequest, context: RouteContext) {
     });
   }
 
+  if (isPath(path, ["reminders"])) {
+    return withApiHandler(async () => createReminder(await request.json()), { status: 201 });
+  }
+
+  if (isPath(path, ["reminders", "complete"])) {
+    return withApiHandler(async () => completeRemindersForCompany(await request.json()));
+  }
+
+  if (isPath(path, ["memos"])) {
+    return withApiHandler(async () => createMemo(await request.json()), { status: 201 });
+  }
+
   if (isPath(path, ["import", "products"])) {
     return withApiHandler(async () => {
       const formData = await request.formData();
@@ -230,6 +251,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     });
   }
 
+  if (path[0] === "reminders" && path.length === 2) {
+    return withApiHandler(async () => {
+      const reminder = await updateReminder(path[1], await request.json());
+      if (!reminder) return NextResponse.json({ message: "Promemoria non trovato" }, { status: 404 });
+      return reminder;
+    });
+  }
+
   if (isPath(path, ["settings"])) {
     return withApiHandler(async () => {
       const body = await request.json();
@@ -261,6 +290,24 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     });
   }
 
+  if (path[0] === "reminders" && path.length === 2) {
+    return withApiHandler(async () => {
+      if (!(await deleteReminder(path[1]))) {
+        return NextResponse.json({ message: "Promemoria non trovato" }, { status: 404 });
+      }
+      return new Response(null, { status: 204 });
+    });
+  }
+
+  if (path[0] === "memos" && path.length === 2) {
+    return withApiHandler(async () => {
+      if (!(await deleteMemo(path[1]))) {
+        return NextResponse.json({ message: "Appunto non trovato" }, { status: 404 });
+      }
+      return new Response(null, { status: 204 });
+    });
+  }
+
   return NextResponse.json({ message: "Endpoint non trovato" }, { status: 404 });
 }
 
@@ -269,5 +316,5 @@ function isPath(path: string[], expected: string[]) {
 }
 
 function isNumeric(value: string | undefined) {
-  return !!value && Number.isFinite(Number(value));
+  return !!value && /^\d+$/.test(value);
 }

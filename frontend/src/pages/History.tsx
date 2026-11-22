@@ -1,22 +1,19 @@
-import { CheckCheck, Copy, Download, Edit3, Trash2 } from "lucide-react";
+import { CheckCheck, Download, Edit3, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "../components/Button";
 import { ProductIcon } from "../components/ProductIcon";
 import { SearchBar } from "../components/SearchBar";
 import { useAsync } from "../hooks/useAsync";
 import { api } from "../services/api";
+import type { Order } from "../types/domain";
 import { formatDate } from "../utils/format";
+import { statusLabel, statusTone } from "../utils/orderStatus";
 import { filterAndSortLists, type ListSortKey } from "../../../shared/orderLists";
 
-export function History({ onEdit }: { onEdit: (orderId: number) => void }) {
-  const { data: orders, refresh } = useAsync(api.orders.list, []);
+export function History({ onEdit, onReuse }: { onEdit: (orderId: number) => void; onReuse: (orderId: number) => void }) {
+  const { data: orders, refresh, error } = useAsync(api.orders.list, []);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<ListSortKey>("created-desc");
-
-  async function duplicate(id: number) {
-    await api.orders.duplicate(id);
-    refresh();
-  }
 
   async function markReceived(id: number) {
     await api.orders.update(id, { status: "received" });
@@ -29,10 +26,10 @@ export function History({ onEdit }: { onEdit: (orderId: number) => void }) {
     refresh();
   }
 
-  function exportList(id: number, format: "pdf" | "xlsx" | "csv") {
-    const url = new URL(api.exportUrl(id, format), window.location.origin).toString();
-    window.open(url, "_blank");
-    api.orders.update(id, { status: "sent" }).then(refresh).catch(() => {});
+  function exportList(order: Pick<Order, "id" | "status">, format: "pdf" | "xlsx" | "csv") {
+    window.location.assign(api.exportUrl(order.id, format));
+    // Exporting again must not move a received list back to "sent".
+    if (order.status === "draft") api.orders.update(order.id, { status: "sent" }).then(refresh).catch(() => {});
   }
 
   const visibleOrders = useMemo(
@@ -43,9 +40,10 @@ export function History({ onEdit }: { onEdit: (orderId: number) => void }) {
   return (
     <section className="space-y-4">
       <header>
-        <p className="text-sm font-semibold text-leaf">Archivio</p>
-        <h1 className="text-2xl font-black">Storico liste</h1>
+        <p className="text-sm font-semibold text-brand-600">Archivio</p>
+        <h1 className="text-2xl font-extrabold">Storico liste</h1>
       </header>
+      {error && <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm font-bold text-rose-900 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-100 dark:ring-rose-900">{error}</div>}
       <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
         <SearchBar value={search} onChange={setSearch} placeholder="Cerca per azienda o nome lista" />
         <select
@@ -72,8 +70,8 @@ export function History({ onEdit }: { onEdit: (orderId: number) => void }) {
                     {order.item_count ?? 0} prodotti
                   </span>
                 </div>
-                <h3 className="mt-3 truncate text-lg font-black">{order.name}</h3>
-                <p className="truncate text-sm font-semibold text-leaf">Azienda: {order.company_name}</p>
+                <h3 className="mt-3 truncate text-lg font-extrabold">{order.name}</h3>
+                <p className="truncate text-sm font-semibold text-brand-600">Azienda: {order.company_name}</p>
                 <p className="mt-1 text-sm text-slate-500">
                   Creata il {formatDate(order.created_at)} · Ultimo accesso {formatDate(order.last_accessed_at)} · Quantita totale {order.total_quantity ?? 0}
                 </p>
@@ -92,12 +90,12 @@ export function History({ onEdit }: { onEdit: (orderId: number) => void }) {
                   </div>
                 )}
               </div>
-              <Button variant="muted" icon={<Copy size={18} />} onClick={() => duplicate(order.id)}>Duplica</Button>
+              <Button icon={<RefreshCw size={17} />} onClick={() => onReuse(order.id)} disabled={!order.item_count}>Riusa</Button>
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
-              <Button variant="ghost" icon={<Download size={16} />} onClick={() => exportList(order.id, "pdf")}>PDF</Button>
-              <Button variant="ghost" onClick={() => exportList(order.id, "xlsx")}>Excel</Button>
-              <Button variant="ghost" onClick={() => exportList(order.id, "csv")}>CSV</Button>
+              <Button variant="ghost" icon={<Download size={16} />} onClick={() => exportList(order, "pdf")}>PDF</Button>
+              <Button variant="ghost" onClick={() => exportList(order, "xlsx")}>Excel</Button>
+              <Button variant="ghost" onClick={() => exportList(order, "csv")}>CSV</Button>
               <Button variant="ghost" icon={<Edit3 size={16} />} onClick={() => onEdit(order.id)}>Apri</Button>
               <Button variant="muted" icon={<CheckCheck size={16} />} onClick={() => markReceived(order.id)} disabled={order.status === "received"}>Ricevuta</Button>
               <Button variant="danger" icon={<Trash2 size={16} />} onClick={() => remove(order.id, order.name)}>Elimina</Button>
@@ -107,16 +105,4 @@ export function History({ onEdit }: { onEdit: (orderId: number) => void }) {
       </div>
     </section>
   );
-}
-
-function statusLabel(status: "draft" | "sent" | "received") {
-  if (status === "received") return "Ricevuta";
-  if (status === "sent") return "Inviata";
-  return "Bozza";
-}
-
-function statusTone(status: "draft" | "sent" | "received") {
-  if (status === "received") return "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200";
-  if (status === "sent") return "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200";
-  return "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200";
 }

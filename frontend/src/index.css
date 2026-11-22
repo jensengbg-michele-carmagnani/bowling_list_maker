@@ -4,7 +4,6 @@
 
 :root {
   color-scheme: light;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .dark {
@@ -15,7 +14,19 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f8fafc;
+  background: #f4f5fb;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background: #10142c;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  letter-spacing: -0.02em;
 }
 
 button,
@@ -25,11 +36,40 @@ textarea {
   font: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid #ff5a36;
+  outline-offset: 2px;
+}
+
+.dark .text-brand-600 {
+  color: #ff7a58;
+}
+
 .tap-target {
   min-height: 44px;
   min-width: 44px;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Bowling lane: converging boards on a deep navy surface. */
+.lane-surface {
+  overflow: hidden;
+  background-color: #16204a;
+  background-image:
+    radial-gradient(circle at 85% 0%, rgba(255, 90, 54, 0.38), transparent 48%),
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 34px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
 }

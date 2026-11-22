@@ -1,3 +1,8 @@
+import type { Memo, Reminder } from "../../../shared/reminders";
+import type { ProductSuggestion } from "../../../shared/suggestions";
+
+export type { Memo, Reminder };
+
 export type Product = {
   id: number;
   name: string;
@@ -44,6 +49,20 @@ export type Settings = {
   preferredExport: "pdf" | "xlsx" | "csv";
   categories: string[];
   units: string[];
+};
+
+export type OrderIntent =
+  | { nonce: number; kind: "new"; companyName?: string }
+  | { nonce: number; kind: "edit" | "reuse"; orderId: number };
+
+export type ListSummaryRow = Pick<Order, "id" | "name" | "company_name" | "created_at" | "status"> & { item_count: number };
+
+export type OrderInsights = {
+  companies: Array<{ name: string; orderCount: number; lastOrderAt: string }>;
+  suggestions: ProductSuggestion[];
+  suggestionScope: "company" | "all";
+  recentLists: ListSummaryRow[];
+  drafts: ListSummaryRow[];
 };
 
 export type LastQuantity = {
