@@ -11,8 +11,10 @@ import { useAsync } from "../hooks/useAsync";
 import { useDebouncedEffect } from "../hooks/useDebouncedEffect";
 import { useOrderDraft, type DraftLines, type SaveState } from "../hooks/useOrderDraft";
 import { api } from "../services/api";
-import type { Memo, Order, OrderIntent, Product } from "../types/domain";
+import { buildWhatsappLinks, buildWhatsappText } from "../../../shared/whatsapp";
+import type { Memo, OrderIntent, Product } from "../types/domain";
 import { formatCurrency } from "../utils/format";
+import { openWhatsapp } from "../utils/openWhatsapp";
 import { statusLabel, statusTone } from "../utils/orderStatus";
 
 type Filter = "all" | "selected" | "habitual" | `category:${string}`;
@@ -33,6 +35,8 @@ export function OrderBuilder({ intent, isActive, onNewList }: Props) {
   const [isReviewing, setIsReviewing] = useState(false);
   const [undoLines, setUndoLines] = useState<{ lines: DraftLines; message: string } | null>(null);
   const [sentMessage, setSentMessage] = useState<string | null>(null);
+  const [whatsappFallback, setWhatsappFallback] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   useDebouncedEffect(() => setSupplierQuery(companyName), [companyName], 350);
 
@@ -121,23 +125,29 @@ export function OrderBuilder({ intent, isActive, onNewList }: Props) {
   }
 
   async function send(action: SendAction) {
-    // WhatsApp must be opened during the tap, or mobile browsers block the popup.
-    const whatsappWindow = action === "whatsapp" ? window.open("", "_blank") : null;
+    const whatsappText = action === "whatsapp" ? buildWhatsappText(companyName, reviewItems) : null;
+    if (whatsappText) openWhatsapp(whatsappText);
     try {
       const saved = await draft.persist(draft.status === "received" ? "received" : "sent");
-      if (action === "whatsapp") {
-        const url = buildWhatsappUrl(saved, reviewItems);
-        if (whatsappWindow) whatsappWindow.location.href = url;
-        else window.location.assign(url);
-      } else {
-        window.location.assign(api.exportUrl(saved.id, action));
-      }
+      if (!whatsappText) window.location.assign(api.exportUrl(saved.id, action as Exclude<SendAction, "whatsapp">));
       await api.reminders.complete(saved.company_name).catch(() => undefined);
       await refreshReminders();
       setIsReviewing(false);
+      setWhatsappFallback(whatsappText);
+      setCopyState("idle");
       setSentMessage(`Lista per ${saved.company_name} pronta e salvata nello storico.`);
     } catch {
-      whatsappWindow?.close();
+      // The save error stays visible in the review sheet.
+    }
+  }
+
+  async function copyWhatsappText() {
+    if (!whatsappFallback) return;
+    try {
+      await navigator.clipboard.writeText(whatsappFallback);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
     }
   }
 
@@ -197,6 +207,17 @@ export function OrderBuilder({ intent, isActive, onNewList }: Props) {
         <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-100 dark:ring-emerald-900">
           <span className="flex items-center gap-2"><Check size={18} /> {sentMessage}</span>
           <Button variant="ghost" onClick={onNewList}>Inizia nuova lista</Button>
+          {whatsappFallback && (
+            <div className="flex w-full flex-wrap items-center gap-2 border-t border-emerald-200 pt-2 font-semibold dark:border-emerald-900">
+              <span className="min-w-full sm:min-w-0">WhatsApp non si è aperto?</span>
+              <a href={buildWhatsappLinks(whatsappFallback).web} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center rounded-xl bg-white px-3 font-bold text-emerald-900 ring-1 ring-emerald-300 dark:bg-slate-900 dark:text-emerald-100 dark:ring-emerald-800">
+                Apri WhatsApp Web
+              </a>
+              <button type="button" onClick={copyWhatsappText} className="tap-target rounded-xl bg-white px-3 font-bold text-emerald-900 ring-1 ring-emerald-300 dark:bg-slate-900 dark:text-emerald-100 dark:ring-emerald-800">
+                {copyState === "copied" ? "Testo copiato" : copyState === "failed" ? "Copia non riuscita" : "Copia il testo"}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -323,7 +344,3 @@ function FilterChip({ active, children, onClick }: { active: boolean; children: 
   );
 }
 
-function buildWhatsappUrl(order: Order, items: ReviewItem[]) {
-  const lines = items.map((item) => `• ${item.name}: ${item.quantity} ${item.unit}${item.notes ? ` (${item.notes})` : ""}`);
-  return `https://wa.me/?text=${encodeURIComponent(`Ordine Bowling Verona\nPer: ${order.company_name}\n\n${lines.join("\n")}`)}`;
-}
